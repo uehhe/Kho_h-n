@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+    />
+    <title>FreshCare Pro - Quản Lý Kho & hạn sử dụng</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+  </head>
+  <body>
+    <div id="loginPage">
+      <div class="login-bg-shape shape-1"></div>
+      <div class="login-bg-shape shape-2"></div>
+
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-logo">
+            <i data-lucide="leaf"></i>
+          </div>
+          <h2>Nhóm 11 _ FreshCare</h2>
+          <p>Hệ thống quản lý kho & hạn sử dụng</p>
+        </div>
+
+        <div class="input-group">
+          <i data-lucide="user" class="input-icon"></i>
+          <input
+            id="username"
+            placeholder="Tên đăng nhập"
+            aria-label="Tên đăng nhập"
+          />
+        </div>
+
+        <div class="input-group">
+          <i data-lucide="lock" class="input-icon"></i>
+          <input
+            id="password"
+            type="password"
+            placeholder="Mật khẩu"
+            aria-label="Mật khẩu"
+            onkeypress="if (event.key === 'Enter') Auth.login();"
+          />
+        </div>
+
+        <button class="btn-primary login-btn" onclick="Auth.login()">
+          Đăng nhập
+          <i data-lucide="arrow-right" style="width: 18px; height: 18px"></i>
+        </button>
+
+        <div class="login-footer">
+          <p>Bảo mật & Tối ưu</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="app" style="display: none">
+      <div class="layout">
+        <div
+          class="mobile-overlay"
+          id="mobileOverlay"
+          onclick="UI.toggleSidebar()"
+        ></div>
+
+        <aside
+          class="sidebar"
+          id="sidebar"
+          role="navigation"
+          aria-label="Main Navigation"
+        >
+          <div class="logo">
+            <i data-lucide="leaf" style="color: #34d399"></i> FreshCare
+          </div>
+          <nav>
+            <button
+              onclick="App.tab('dashboard')"
+              class="nav-btn"
+              id="btn-dashboard"
+            >
+              <i data-lucide="layout-dashboard"></i> <span>Tổng quan</span>
+            </button>
+            <button
+              onclick="App.tab('product')"
+              class="nav-btn"
+              id="btn-product"
+            >
+              <i data-lucide="package"></i> <span>Sản phẩm</span>
+            </button>
+            <button onclick="App.tab('import')" class="nav-btn" id="btn-import">
+              <i data-lucide="download"></i> <span>Nhập kho</span>
+            </button>
+            <button onclick="App.tab('export')" class="nav-btn" id="btn-export">
+              <i data-lucide="upload"></i> <span>Xuất kho</span>
+            </button>
+            <button onclick="App.tab('batch')" class="nav-btn" id="btn-batch">
+              <i data-lucide="layers"></i> <span>Kho & Lô hàng</span>
+            </button>
+            <button
+              onclick="App.tab('history')"
+              class="nav-btn"
+              id="btn-history"
+            >
+              <i data-lucide="history"></i> <span>Lịch sử</span>
+            </button>
+          </nav>
+          <button
+            onclick="Auth.logout()"
+            class="logout-btn"
+            aria-label="Đăng xuất"
+          >
+            <i data-lucide="log-out"></i> <span>Đăng xuất</span>
+          </button>
+        </aside>
+
+        <main class="main">
+          <header class="header-mobile">
+            <button
+              onclick="UI.toggleSidebar()"
+              class="btn-icon"
+              aria-label="Mở Menu"
+              style="
+                background: transparent;
+                border: 1px solid #cbd5e1;
+                color: var(--text-dark);
+              "
+            >
+              <i data-lucide="menu"></i>
+            </button>
+            <h3
+              style="
+                margin: 0;
+                font-size: 1.1rem;
+                color: var(--primary);
+                display: flex;
+                align-items: center;
+                gap: 5px;
+              "
+            >
+              <i data-lucide="leaf" style="width: 18px; height: 18px"></i>
+              FreshCare Pro
+            </h3>
+          </header>
+
+          <div class="content-area" role="main">
+            <section id="dashboard" class="tab">
+              <div class="dashboard-header animate-slide-up">
+                <h2>Tổng quan hệ thống</h2>
+                <p style="color: var(--text-muted); margin-bottom: 24px">
+                  Theo dõi tình trạng tồn kho và các cảnh báo tự động
+                </p>
+              </div>
+
+              <div
+                id="expiryAlerts"
+                class="expiry-alerts-container animate-slide-up"
+                style="animation-delay: 0.1s"
+              ></div>
+
+              <div
+                class="card chart-card animate-slide-up"
+                style="height: 420px; margin-top: 24px; animation-delay: 0.2s"
+              >
+                <canvas id="chartBar"></canvas>
+              </div>
+            </section>
+
+            <section id="product" class="tab hidden">
+              <h2 style="margin-bottom: 20px">Danh mục sản phẩm</h2>
+
+              <div class="card">
+                <div class="form-grid">
+                  <div>
+                    <label for="pName"
+                      >Tên sản phẩm
+                      <span style="color: var(--danger)">*</span></label
+                    >
+                    <input id="pName" placeholder="VD: Táo Mỹ" />
+                  </div>
+                  <div>
+                    <label for="pCategory">Nhóm hàng</label>
+                    <select id="pCategory">
+                      <option value="Trái cây">Trái cây</option>
+                      <option value="Rau củ">Rau củ</option>
+                      <option value="Thịt cá">Thịt cá</option>
+                      <option value="Khác">Khác</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="pSupplier">Nhà cung cấp</label>
+                    <input id="pSupplier" placeholder="VD: Nông trại A" />
+                  </div>
+                  <div>
+                    <label for="pUnit"
+                      >Đơn vị <span style="color: var(--danger)">*</span></label
+                    >
+                    <input id="pUnit" placeholder="VD: Kg, Hộp" />
+                  </div>
+                  <div>
+                    <label for="pMin">Mức cảnh báo tồn</label>
+                    <input
+                      id="pMin"
+                      type="number"
+                      placeholder="Số lượng tối thiểu"
+                    />
+                  </div>
+                  <div style="display: flex; align-items: flex-end">
+                    <button
+                      class="btn-primary"
+                      onclick="App.addProduct()"
+                      style="width: 100%"
+                    >
+                      <i data-lucide="plus-circle"></i> Thêm mới
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="card"
+                style="
+                  padding: 10px;
+                  display: flex;
+                  gap: 10px;
+                  align-items: center;
+                "
+              >
+                <i
+                  data-lucide="search"
+                  style="color: var(--text-muted); margin-left: 10px"
+                ></i>
+                <input
+                  type="search"
+                  id="searchProduct"
+                  placeholder="Tìm kiếm sản phẩm..."
+                  oninput="App.renderAll()"
+                  style="
+                    border: none;
+                    box-shadow: none;
+                    flex: 1;
+                    padding-left: 5px;
+                  "
+                />
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Sản phẩm</th>
+                      <th>Nhóm</th>
+                      <th>Nhà CC</th>
+                      <th>Đơn vị</th>
+                      <th>Mức TT</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="productTable"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="import" class="tab hidden">
+              <h2 style="margin-bottom: 20px">Nhập kho theo lô</h2>
+
+              <div class="card">
+                <label for="iProduct">Chọn sản phẩm nhập kho:</label>
+                <select id="iProduct" style="margin-bottom: 15px"></select>
+
+                <div id="multiBatch" style="margin-bottom: 15px"></div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                  <button
+                    onclick="App.addBatchRow()"
+                    style="background: #e2e8f0; color: var(--text-dark)"
+                  >
+                    <i data-lucide="plus"></i> Thêm chi tiết lô
+                  </button>
+                  <button class="btn-primary" onclick="App.importMulti()">
+                    <i data-lucide="check"></i> Xác nhận nhập kho
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section id="export" class="tab hidden">
+              <h2 style="margin-bottom: 20px">Xuất kho tự động (FEFO)</h2>
+              <div class="card">
+                <div class="form-grid">
+                  <div>
+                    <label for="eProduct">Chọn sản phẩm cần xuất</label>
+                    <select id="eProduct"></select>
+                  </div>
+                  <div>
+                    <label for="eQty">Số lượng</label>
+                    <input
+                      id="eQty"
+                      type="number"
+                      min="1"
+                      placeholder="Nhập số lượng"
+                    />
+                  </div>
+                  <div style="display: flex; align-items: flex-end">
+                    <button
+                      class="btn-primary"
+                      onclick="App.export()"
+                      style="width: 100%"
+                      data-tooltip="Tự động ưu tiên xuất lô cận hạn nhất"
+                    >
+                      <i data-lucide="external-link"></i> Thực hiện xuất
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="card"
+                style="background: #eff6ff; border-color: #bfdbfe"
+              >
+                <p
+                  style="
+                    margin: 0;
+                    color: #1e3a8a;
+                    font-size: 0.9rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <i data-lucide="info"></i>
+                  Hệ thống sẽ tự động dò tìm các lô hàng của sản phẩm này và trừ
+                  tồn kho từ lô có Hạn sử dụng (HSD) gần nhất theo nguyên tắc
+                  FEFO.
+                </p>
+              </div>
+            </section>
+
+            <section id="batch" class="tab hidden">
+              <h2 style="margin-bottom: 20px">Chi tiết tồn kho theo lô</h2>
+              <div
+                class="card"
+                style="display: flex; gap: 15px; flex-wrap: wrap; padding: 10px"
+              >
+                <div
+                  style="
+                    flex: 1;
+                    display: flex;
+                    align-items: center;
+                    min-width: 200px;
+                  "
+                >
+                  <i
+                    data-lucide="search"
+                    style="color: var(--text-muted); margin-left: 10px"
+                  ></i>
+                  <input
+                    type="search"
+                    id="searchBatch"
+                    placeholder="Tìm tên SP, mã lô..."
+                    oninput="App.renderAll()"
+                    style="
+                      border: none;
+                      box-shadow: none;
+                      width: 100%;
+                      padding-left: 10px;
+                    "
+                  />
+                </div>
+                <div
+                  style="width: 1px; background: #e2e8f0; margin: 5px 0"
+                ></div>
+                <select
+                  id="filterStatus"
+                  onchange="App.renderAll()"
+                  style="
+                    border: none;
+                    box-shadow: none;
+                    width: auto;
+                    min-width: 180px;
+                    font-weight: 500;
+                  "
+                >
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="expired">🔴 Đã hết hạn</option>
+                  <option value="expiring">🟠 Sắp hết hạn (7 ngày)</option>
+                  <option value="safe">🟢 Còn hạn an toàn</option>
+                </select>
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mã Lô</th>
+                      <th>Sản phẩm</th>
+                      <th>Vị trí</th>
+                      <th>Số lượng</th>
+                      <th>NSX</th>
+                      <th>HSD</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="batchTable"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="history" class="tab hidden">
+              <h2 style="margin-bottom: 20px">Nhật ký hoạt động (Truy vết)</h2>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Thời gian</th>
+                      <th>Thao tác</th>
+                      <th>Chi tiết truy vết</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
